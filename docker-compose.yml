@@ -24,7 +24,12 @@ services:
       - "3306:3306"
     healthcheck:
       # backend waits for this to pass before it starts (see depends_on below).
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-ppassword"]
+      test:
+        - CMD-SHELL
+        - >-
+          mysql --protocol=TCP -h 127.0.0.1
+          --user="$$MYSQL_USER" --password="$$MYSQL_PASSWORD"
+          "$$MYSQL_DATABASE" -e "SELECT 1"
       interval: 10s
       timeout: 5s
       retries: 10
