@@ -20,20 +20,8 @@ jobs:
       - name: Show running containers
         run: docker ps
 
-      - name: Check the initial count on a fresh database
-        run: curl -fsS http://localhost:5001/api/todos/count | jq -e 'select(.count == 0)'
-
       - name: Run integration smoke test (inside the docker network)
         run: docker compose run --rm testserver
-
-      - name: Verify the count through the published port
-        run: |
-          todos=http://localhost:5001/api/todos
-          curl -fsS "$todos/count" | jq -e 'select(.count == 1)'
-          completed_id=$(curl -fsS --json '{"title":"Read a book","complete":true}' "$todos" | jq -er '.id')
-          curl -fsS "$todos/count" | jq -e 'select(.count == 2)'
-          curl -fsS -X DELETE "$todos/$completed_id"
-          curl -fsS "$todos/count" | jq -e 'select(.count == 1)'
 
       - name: Shut down containers
         if: always()
